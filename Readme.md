@@ -7,6 +7,7 @@ Zorduzd is a tiny mod to enable force feedback on Moza flight sticks in Nuclear 
 - [How to Use](#how-to-use)
   - [Using Nuclear Option Mod Manager (NOMM)](#using-nuclear-option-mod-manager-nomm)
   - [Configuring Moza Cockpit](#configuring-moza-cockpit)
+  - [Configuring the Aircraft Mapping](#configuring-the-aircraft-mapping)
   - [Configuring the Ports](#configuring-the-ports)
   - [Configuring the FFB Feel](#configuring-the-ffb-feel)
   - [Manual Download](#manual-download)
@@ -39,7 +40,7 @@ In this directory you shall find the following content:
  Zorduzd/
     ├── DCS World/bin/
     │   ├── DCS.exe
-    │   └── zorduzd.cfg      # might not exist
+    │   └── zorduzd.cfg      # might not exist, created on first run
     ├── zorduzd.dll
     ├── zorduzd.deps.json
     └── zorduzd.pdb
@@ -98,6 +99,25 @@ To better adjust the force feedback, you have to play with [Moza cockpit profile
 
 
 
+## Configuring the Aircraft Mapping
+
+By default, zorduzd sends telemetry as if an **A-10C-II Warthog** is flying, regardless of which aircraft you are actually flying in Nuclear Option. To get the correct FFB feel per aircraft, you can configure a mapping from Nuclear Option aircraft names to DCS aircraft names in `zorduzd.cfg`.
+
+The config file is created automatically on first run and contains a ready-to-use mapping template. For example:
+
+```toml
+[aircraft_mapping]
+"A-19 Brawler" = "A-10C_2"
+"FS-12 Revoker" = "F-16C_50"
+"SAH-46 Chicane" = "AH-64D_BLK_II"
+"UH-90 Ibis" = "UH-1H"
+```
+
+The left side is the **Nuclear Option internal aircraft name** (find it in the BepInEx debug UI with `F1`). The right side is the **DCS telemetry name** that Moza Cockpit will use to select its FFB profile.
+
+For a ready-made collection of Moza Cockpit FFB profiles for Nuclear Option aircraft, check out the companion preset repository:
+**[NO-Moza-FFB-Presets](https://github.com/hansman007/NO-Moza-FFB-Presets)**
+
 ## Configuring the Ports
 You should probably never need to do this, but you can change the ports over which the game and the fake `DCS` app communicate.
 1. Plugin: while in game press `f1` (requires [BepInEx configuration manager]) and modify the port the game uses to stream its data.
@@ -107,9 +127,10 @@ You should probably never need to do this, but you can change the ports over whi
 
 ## Configuring the FFB Feel
 To configure how the FFB feels, you must open Moza Cockpit and load or create your profile.
-At the moment, the mod makes Moza Cockpit believe that DCS is running and the user is flying an A-10C-II Warthog.
-This is probably a good representation for the A-19 aircraft in Nuclear Option, but for others you must create and load your desired profile.
-Additionally, Moza does not enable lots of cool FFB effects like wind turbulence, or even weapon discharge, so even with the default A-10C-II config, you might want to turn on and adjust more effects.
+Zorduzd will tell Moza Cockpit which DCS aircraft you are flying based on your [aircraft mapping](#configuring-the-aircraft-mapping) — this allows each Nuclear Option aircraft to use its own tailored FFB profile.
+If no mapping is configured, it falls back to **A-10C-II Warthog** as a sensible default.
+
+Additionally, Moza does not enable lots of cool FFB effects like wind turbulence, or even weapon discharge, so you might want to turn on and adjust more effects manually.
 E.g., here is what I have:
 
 <div style="display: flex; padding: 10px">
@@ -138,7 +159,7 @@ The plugin streams telemetry to `DCS.exe` on port `3480`.
 
 ### A BepInEx plugin
 
-The C# component (`zorduzd.dll`) is a BepInEx 5 plugin that hooks into the Unity runtime of Nuclear Option. On every physics tick it reads telemetry from the player's aircraft: acceleration, G-force, airspeed, angle of attack, engine RPM, gear state, control surface inputs, countermeasures, and more. 
+The C# component (`zorduzd.dll`) is a BepInEx 5 plugin that hooks into the Unity runtime of Nuclear Option. On every physics tick it reads telemetry from the player's aircraft: acceleration, G-force, airspeed, angle of attack, engine RPM, gear state, control surface inputs, countermeasures, helicopter rotor RPM, and more.
 It serializes this data as semicolon-separated key-value pairs and sends it over a local TCP connection (default port `3480`).
 
 ### A DCS "Faker"
